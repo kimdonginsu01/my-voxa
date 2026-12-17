@@ -10,7 +10,7 @@ const MODES=[
  {id:'custom',n:'Custom',d:'Your own instructions, below.',p:''},
  {id:'raw',n:'Raw',d:'Exactly what the engine heard. No AI.',p:''}];
 const V=window.voxa;
-let plat='',dir='',hasKey=false,hookOn=false,trustedAx=false,secure=false,engineOk=false;
+let plat='',dir='',hasKey=false,keyHint='',hookOn=false,trustedAx=false,secure=false,engineOk=false;
 let st={cfg:{engine:'groq',sttModel:'whisper-large-v3',localFallback:true,localBin:'/opt/homebrew/bin/whisper-cli',localModel:'~/.voxa/models/ggml-large-v3-turbo.bin',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'Voxa',lang:'vi',hands:true},hist:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
 let phase='idle',t0=0,rec=null,recP=null;
 const errMsg=e=>String(e&&e.message||e).replace(/^Error invoking remote method '[^']+': (Error: )?/,'');
@@ -61,16 +61,22 @@ $('#snipAdd').onsubmit=e=>{e.preventDefault();st.snips.unshift({trigger:$('#sTri
 const TXT=['engine','sttModel','localBin','localModel','lang','wake'];
 function bindSettings(){const c=st.cfg;
  for(const k of TXT)$('#'+k).value=c[k];
- $('#groqKey').value='';$('#groqKey').placeholder=hasKey?'Saved in your keychain. Paste a new key to replace it.':'gsk_…';
+ $('#groqKey').value='';$('#groqKey').placeholder=hasKey?'Paste a new key to replace the saved one':'gsk_…';
+ $('#keyState').innerHTML=hasKey?`<span style="color:#ff2e93">✓ Saved in your keychain: <code>${esc(keyHint||'gsk_…')}</code></span><button type="button" id="keyDel" style="min-height:30px;font-size:13px">Remove key</button>`:'<span class="mute">No key saved yet. Paste it above, it saves on its own.</span>';
+ $('#keyDel')&&($('#keyDel').onclick=()=>saveKey(''));
  $('#customTxt').value=c.custom;$('#autoPaste').checked=c.autoPaste;$('#aiClean').checked=c.aiClean;$('#notify').checked=c.notify;$('#hands').checked=c.hands!==false;$('#localFallback').checked=c.localFallback!==false;$('#wakeEx').textContent=c.wake;
  for(const k of TXT)$('#'+k).onchange=()=>{c[k]=$('#'+k).value.trim();save();$('#wakeEx').textContent=c.wake;status();renderUsage()};
- $('#groqKey').onchange=async()=>{const v=$('#groqKey').value.trim();$('#groqKey').value='';
-  try{hasKey=await V.setKey(v);toast(hasKey?'Groq key saved to your keychain.':'Groq key removed.')}catch(e){toast(errMsg(e))}bindSettings();status()};
+ $('#groqKey').oninput=()=>{clearTimeout(keyT);keyT=setTimeout(()=>{const v=$('#groqKey').value.trim();if(/^gsk_[A-Za-z0-9]{40,}$/.test(v))saveKey(v)},500)};
+ $('#groqKey').onchange=()=>{clearTimeout(keyT);const v=$('#groqKey').value.trim();if(v)saveKey(v)};
  $('#customTxt').onchange=()=>{c.custom=$('#customTxt').value;save()};
  for(const k of ['autoPaste','aiClean','notify','localFallback'])$('#'+k).onchange=()=>{c[k]=$('#'+k).checked;save()};
  $('#hands').onchange=()=>{c.hands=$('#hands').checked;save()};
  $('#micSel').onchange=()=>{c.mic=$('#micSel').value;save()};$('#micRef').onclick=()=>refreshMics();renderMics()}
 
+let keyT;
+async function refreshKey(){try{hasKey=await V.hasKey();keyHint=hasKey?(await V.keyHint())||'':''}catch(e){hasKey=false;log('keychain: '+errMsg(e))}}
+async function saveKey(v){$('#groqKey').value='';
+ try{await V.setKey(v);await refreshKey();toast(v?(hasKey?'Groq key saved to your keychain.':'Could not read the key back from the keychain.'):'Groq key removed.')}catch(e){toast(errMsg(e))}bindSettings();status()}
 /* ---------- status / banner ---------- */
 function status(){const c=st.cfg;let ok=false,lbl='';
  if(!V){lbl='Open Voxa as an app'}
@@ -221,7 +227,7 @@ $('#testPaste').onclick=()=>{toast('Click into another app — pasting in 3 seco
 
 (async()=>{bindSettings();showKey();renderChips();renderRows();renderRecent();draw();status();
  if(!V)return;
- await load();await refreshEnv();try{hasKey=await V.hasKey()}catch{}
+ await load();await refreshEnv();await refreshKey();
  bindSettings();showKey();renderChips();renderRows();renderRecent();renderQuota();
  await applyHoldKeys();
  V.onHold(onHold);V.onLevel(l=>{LV.push(+l||0);if(LV.length>200)LV.splice(0,LV.length-200)});V.onHook(async()=>{await refreshEnv();status()});

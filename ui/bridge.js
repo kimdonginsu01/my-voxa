@@ -8,6 +8,7 @@
     loadState: () => inv('state_load'),
     saveState: json => inv('state_save', { json }),
     hasKey: () => inv('key_has'),
+    keyHint: () => inv('key_hint'),
     setKey: key => inv('key_set', { key }),
     env: () => inv('env'),
     requestAccessibility: () => inv('request_accessibility'),

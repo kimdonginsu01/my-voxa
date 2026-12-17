@@ -29,7 +29,7 @@ async function boot(over = {}) {
     rec_stop: { secs: 2.5 },
     stt: { text: 'ờ thì gửi cái này cho anh Long trước 3 giờ chiều nhé', model: 'whisper-large-v3', engine: 'groq', quota: { 'whisper-large-v3': { remaining: 42, limit: 100 } } },
     chat: { text: 'Gửi cái này cho anh Long trước 3 giờ chiều nhé.' },
-    paste: { ok: true }, key_set: true,
+    paste: { ok: true }, key_set: true, key_hint: 'gsk_…0123',
     ...over
   };
   w.__TAURI__ = {
@@ -111,6 +111,7 @@ test('the API key goes to the keychain command and never into saved state', asyn
   await tick(400);
   assert.deepEqual(plain(t.named('key_set')[0][1]), { key: 'gsk_abcdefghijklmnopqrstuvwxyz0123' });
   assert.equal(k.value, '', 'field is cleared after saving');
+  assert.match(t.$('#keyState').textContent, /Saved in your keychain: gsk_…0123/);
   t.$('#lang').value = 'en'; t.$('#lang').dispatchEvent(new t.w.Event('change')); await tick(400);
   const saved = t.named('state_save').map(c => c[1].json).join('\n');
   assert.ok(saved.length > 0);

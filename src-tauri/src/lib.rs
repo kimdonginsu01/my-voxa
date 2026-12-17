@@ -70,6 +70,13 @@ fn state_save(json: String) -> Result<(), String> {
     store::save_in(&store::state_path(), &json)
 }
 
+/// Shows which key is saved without exposing it: "gsk_…abcd".
+#[tauri::command]
+fn key_hint() -> Option<String> {
+    let k = store::read_key();
+    (k.len() >= 12 && k.is_ascii()).then(|| format!("{}…{}", &k[..4], &k[k.len() - 4..]))
+}
+
 #[tauri::command]
 fn key_has() -> bool {
     !store::read_key().is_empty()
@@ -308,7 +315,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            state_load, state_save, key_has, key_set, env, request_accessibility, hold_set, mics,
+            state_load, state_save, key_has, key_hint, key_set, env, request_accessibility, hold_set, mics,
             rec_start, rec_stop, rec_cancel, stt, chat, paste, selection, tray, notify, open_dir, win_show
         ])
         .run(tauri::generate_context!())

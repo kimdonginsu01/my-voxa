@@ -214,7 +214,7 @@ code{font-size:13px;background:var(--plane);padding:2px 6px;border-radius:6px;ov
       <option value="groq">Cloud Whisper via Groq (fast, needs free API key)</option>
       <option value="local">Local Whisper (private, runs on your Mac)</option>
     </select></label>
-    <label class="f">Groq API key<small>Free at console.groq.com → API Keys. Stored in your macOS keychain, never in a file.</small><input id="groqKey" type="password" autocomplete="off" placeholder="gsk_…"></label>
+    <label class="f">Groq API key<small>Free at console.groq.com → API Keys. Stored in your macOS keychain, never in a file.</small><input id="groqKey" type="password" autocomplete="off" placeholder="gsk_…"><span class="small" id="keyState" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"></span></label>
     <label class="f">Groq model<small>large-v3 is the most accurate, best for Vietnamese. If it hits its daily limit Voxa uses the other one.</small><select id="sttModel"><option value="whisper-large-v3">whisper-large-v3 (most accurate)</option><option value="whisper-large-v3-turbo">whisper-large-v3-turbo (faster)</option></select></label>
     <label class="f">Local whisper-cli<small>Install with <code>brew install whisper-cpp</code>.</small><input id="localBin" spellcheck="false"></label>
     <label class="f" style="grid-column:1/-1">Local model file<small>A ggml model, e.g. <code>curl -L --create-dirs -o ~/.voxa/models/ggml-large-v3-turbo.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin</code></small><input id="localModel" spellcheck="false"></label>

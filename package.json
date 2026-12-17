@@ -6,7 +6,7 @@
   "description": "Hold a key, speak, release. Clean text pastes at your cursor.",
   "scripts": {
     "dev": "tauri dev",
-    "build": "tauri build",
+    "build": "sh scripts/build.sh",
     "test": "node --test tests/*.test.mjs && cargo test --manifest-path src-tauri/Cargo.toml",
     "test:ui": "node --test tests/*.test.mjs"
   },

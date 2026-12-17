@@ -48,7 +48,7 @@ npm test        # renderer tests (jsdom) + Rust unit tests
 npm run build   # src-tauri/target/release/bundle/{macos,dmg}
 ```
 
-If `cc` on your PATH is not Apple clang, set `CC=/usr/bin/clang CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER=/usr/bin/clang`.
+`npm run build` uses Apple clang and strips local paths, so your username and home folder never end up in the app. It fails if any are found.
 
 Live Groq check, which uses one request:
 `VOXA_GROQ_KEY_FILE=<file with key> VOXA_WAV=<16 kHz wav> cargo test --manifest-path src-tauri/Cargo.toml live_groq -- --ignored --nocapture`
